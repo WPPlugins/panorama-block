@@ -1,1 +1,1 @@
-.wp-block-bpgb-panorama .bpgbPanorama{display:inline-block;max-width:100%}
+.wp-block-bpgb-panorama .bpgbPanorama{display:block;max-width:100%;overflow:hidden;position:relative}
