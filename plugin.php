@@ -2,11 +2,13 @@
 /**
  * Plugin Name: Panorama Block – Display 360-Degree Panoramic Views
  * Description: Show your story or Memories on the web.
- * Version: 1.2.1
+ * Version: 1.2.2
+ * Requires at least: 6.5
+ * Requires PHP: 7.1
  * Author: bPlugins
  * Author URI: http://bplugins.com
- * License: GPLv3
- * License URI: https://www.gnu.org/licenses/gpl-3.0.txt
+ * License: GPLv3 or later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: panorama-block
  */
 
@@ -14,55 +16,50 @@
 if ( !defined( 'ABSPATH' ) ) { exit; }
 
 // Constant
-define( 'BPGB_VERSION', isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ? time() : '1.2.1' );
+define( 'BPGB_VERSION', '1.2.2' );
 define( 'BPGB_DIR_URL', plugin_dir_url( __FILE__ ) );
 
 
 class BPGBBlock{
 	function __construct(){
 		add_action( 'init', [$this, 'onInit'] );
-		add_action( 'enqueue_block_assets', [$this, 'enqueueBlockAssets'] );
 		add_action( 'admin_menu', [$this, 'adminMenu'] );
 		add_action( 'admin_enqueue_scripts', [$this, 'adminEnqueueScripts'] );
+		add_action( 'admin_init', [$this, 'upgradeOptions'] );
 		add_action( 'admin_init', [$this, 'handleActivationRedirect'] );
-		add_action( 'wp_ajax_pnbSaveUninstallOption', [$this, 'saveUninstallOption'] );
+		add_action( 'wp_ajax_bpgbSaveUninstallOption', [$this, 'saveUninstallOption'] );
 		add_filter( 'plugin_action_links_' . plugin_basename(__FILE__), [$this, 'actionLinks'] );
 	}
 
     function onInit(){
-		wp_register_script( 'threeJS', BPGB_DIR_URL . 'assets/js/three.min.js', [], BPGB_VERSION, true ); 
-		wp_register_script( 'panoramaJS', BPGB_DIR_URL . 'assets/js/panorama.min.js', [ 'threeJS' ], BPGB_VERSION, true );
-        register_block_type(__DIR__ . '/build');
+		// The viewer libraries are loaded only where a Panorama block is (block.json lists the handle for the editor and the front end).
+		wp_register_script( 'bpgb-three', BPGB_DIR_URL . 'assets/js/three.min.js', [], '0.117.1', true );
+		wp_register_script( 'bpgb-panolens', BPGB_DIR_URL . 'assets/js/panolens.js', [ 'bpgb-three' ], '0.12.0', true );
+		if ( ! class_exists( 'WP_Block_Type_Registry' ) || ! \WP_Block_Type_Registry::get_instance()->is_registered( 'bpgb/panorama' ) ) {
+			register_block_type(__DIR__ . '/build');
+		}
     }
-
-	function enqueueBlockAssets(){ 
-		wp_enqueue_script( 'threeJS' ); 
-		wp_enqueue_script( 'panoramaJS' );
-	}
 
 	function adminMenu(){
 		add_menu_page(
-			'Panorama Block',
-			'Panorama Block',
+			__( 'Panorama Block', 'panorama-block' ),
+			__( 'Panorama Block', 'panorama-block' ),
 			'manage_options',
 			'panorama_block_dashboard',
 			[$this, 'renderDashboardPage'],
-			'dashicons-format-image',
-			30
+			'dashicons-format-image'
 		);
 	}
 
 	function renderDashboardPage(){
 		?>
 			<div
-				id='pnbCurrentBplDashboard'
+				id='bpgbCurrentBplDashboard'
 				data-info='<?php echo esc_attr( wp_json_encode( [
 					'version' => BPGB_VERSION,
-					'isPremium' => false,
-					'hasPro' => false,
 					'adminUrl' => admin_url(),
-					'deleteDataOnUninstall' => (bool) get_option( 'pnb_delete_data_on_uninstall', false ),
-					'uninstallNonce'        => wp_create_nonce( 'pnb_uninstall_nonce' ),
+					'deleteDataOnUninstall' => $this->deleteDataOnUninstall(),
+					'uninstallNonce'        => wp_create_nonce( 'bpgb_uninstall_nonce' ),
 				] ) ); ?>'
 			></div>
 		<?php
@@ -70,15 +67,37 @@ class BPGBBlock{
 
 	function adminEnqueueScripts($screen){
 		if ($screen === "toplevel_page_panorama_block_dashboard") {
-			wp_enqueue_script( 'bpl-admin-dashboard-js', BPGB_DIR_URL . 'build/admin-dashboard.js', [ 'react', 'react-dom', 'wp-util' ], BPGB_VERSION, true );
+			$asset = include plugin_dir_path( __FILE__ ) . 'build/admin-dashboard.asset.php';
+			wp_enqueue_script( 'bpl-admin-dashboard-js', BPGB_DIR_URL . 'build/admin-dashboard.js', array_merge( $asset['dependencies'], [ 'wp-util' ] ), BPGB_VERSION, true );
+			wp_set_script_translations( 'bpl-admin-dashboard-js', 'panorama-block', plugin_dir_path( __FILE__ ) . 'languages' );
 			wp_enqueue_style( 'bpl-admin-dashboard-css', BPGB_DIR_URL . 'build/admin-dashboard.css', [], BPGB_VERSION );
 		}
+	}
+
+	// The setting was stored as pnb_delete_data_on_uninstall before 1.2.2. The new name is used first; the old value is the fallback.
+	function deleteDataOnUninstall(){
+		$value = get_option( 'bpgb_delete_data_on_uninstall', null );
+		if ( null === $value ) {
+			$value = get_option( 'pnb_delete_data_on_uninstall', false );
+		}
+		return (bool) $value;
+	}
+
+	// Copies the old option value to the new name once. The old option is kept.
+	function upgradeOptions(){
+		if ( get_option( 'bpgb_db_version' ) === BPGB_VERSION ) {
+			return;
+		}
+		if ( null === get_option( 'bpgb_delete_data_on_uninstall', null ) && false !== get_option( 'pnb_delete_data_on_uninstall', false ) ) {
+			add_option( 'bpgb_delete_data_on_uninstall', (bool) get_option( 'pnb_delete_data_on_uninstall', false ) );
+		}
+		update_option( 'bpgb_db_version', BPGB_VERSION );
 	}
 
 	function saveUninstallOption() {
 		// Check nonce.
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'pnb_uninstall_nonce' ) ) {
+		if ( ! wp_verify_nonce( $nonce, 'bpgb_uninstall_nonce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid security token.', 'panorama-block' ) ) );
 		}
 
@@ -91,7 +110,7 @@ class BPGBBlock{
 		$enabled = isset( $_POST['enabled'] ) && filter_var( wp_unslash( $_POST['enabled'] ), FILTER_VALIDATE_BOOLEAN );
 
 		// Update option.
-		update_option( 'pnb_delete_data_on_uninstall', $enabled );
+		update_option( 'bpgb_delete_data_on_uninstall', $enabled );
 
 		wp_send_json_success( array(
 			'enabled' => $enabled,
@@ -102,21 +121,26 @@ class BPGBBlock{
 	}
 
 	function actionLinks($links) {
-		$help_link = '<a href="' . admin_url( 'admin.php?page=panorama_block_dashboard' ) . '" style="color:#FF7A00;font-weight:bold;">Help & Demos</a>';
+		$help_link = '<a href="' . esc_url( admin_url( 'admin.php?page=panorama_block_dashboard' ) ) . '" style="color:#FF7A00;font-weight:bold;">' . esc_html__( 'Help & Demos', 'panorama-block' ) . '</a>';
 		$links[] = $help_link;
 		return $links;
 	}
 
 	function handleActivationRedirect() {
-		if ( get_option( 'pnb_do_activation_redirect', false ) ) {
+		// pnb_do_activation_redirect is the flag name used before 1.2.2.
+		if ( get_option( 'bpgb_do_activation_redirect', false ) || get_option( 'pnb_do_activation_redirect', false ) ) {
+			delete_option( 'bpgb_do_activation_redirect' );
 			delete_option( 'pnb_do_activation_redirect' );
 
-			// Prevent redirect on bulk activation, ajax, cron, or REST API request
+			// Prevent redirect on bulk or network activation, WP-CLI, ajax, cron, or REST API request, and for users who cannot open the dashboard
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( isset( $_GET['activate-multi'] ) || 
-				 ( defined( 'DOING_AJAX' ) && DOING_AJAX ) || 
-				 ( defined( 'DOING_CRON' ) && DOING_CRON ) || 
-				 ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			if ( isset( $_GET['activate-multi'] ) ||
+				 is_network_admin() ||
+				 ( defined( 'WP_CLI' ) && WP_CLI ) ||
+				 ( defined( 'DOING_AJAX' ) && DOING_AJAX ) ||
+				 ( defined( 'DOING_CRON' ) && DOING_CRON ) ||
+				 ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ||
+				 ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 
@@ -128,7 +152,11 @@ class BPGBBlock{
 new BPGBBlock;
 
 // Register activation redirect
-register_activation_hook( __FILE__, 'pnb_plugin_activate' );
-function pnb_plugin_activate() {
-    add_option( 'pnb_do_activation_redirect', true );
+register_activation_hook( __FILE__, 'bpgb_plugin_activate' );
+function bpgb_plugin_activate( $network_wide = false ) {
+	// No welcome redirect after a network-wide or WP-CLI activation.
+	if ( $network_wide || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		return;
+	}
+	add_option( 'bpgb_do_activation_redirect', true );
 }

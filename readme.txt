@@ -1,108 +1,107 @@
-=== Panorama Block – immerse visitors in 360 degree views ===
+=== Panorama Block – Display 360-Degree Panoramic Views ===
 Contributors: bplugins, abuhayat, shamim10
-Tags: block, panorama, panoramic, 360 degree, image video viewer
-Tested up to: 7.1
-Stable tag: 1.2.1
-Requires PHP: 7.1
-Requires at least: 6.5
 Donate link: https://www.buymeacoffee.com/abuhayat
+Tags: block, panorama, panoramic, 360 degree, image video viewer
+Requires at least: 6.5
+Tested up to: 7.2
+Stable tag: 1.2.2
+Requires PHP: 7.1
 License: GPLv3 or later
-License URI: http://www.gnu.org/licenses/gpl-3.0.html
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Lightweight 360 degree panorama viewer block for Gutenberg – display panoramic images and videos with auto-rotation, zoom, and playback controls.
+Panorama is a Lightweight 360 degree panorama viewer block for Gutenberg editor.
 
 == Description ==
 
-**Let visitors look around in every direction – display immersive 360-degree panoramic images and videos on your site within a few clicks.**
+Panorama is a 360-degree panorama viewer Gutenberg Block that lets you display your panoramic images and videos on your websites within a few clicks. This Gutenberg block supports a variety of panoramic files such as .png, .jpeg, .mp4, and so on. The plugin is very easy to use, and anyone can configure the viewer without any technical knowledge.
 
-[**Image Panorama Demo (Free)**](https://bblockswp.com/demo/panorama-image-360/) | [**Video Panorama Demo (Free)**](https://bblockswp.com/demo/panorama-video/) | [**Advanced Panorama Demos (Pro)**](https://bplugins.com/products/panorama/#demos) | [**Pricing**](https://bplugins.com/products/panorama/pricing/).
+= Live Demos =
+* [Image Panorama Demo (Free Version)](https://bblockswp.com/demo/panorama-image-360/)
+* [Video Panorama Demo (Free Version)](https://bblockswp.com/demo/panorama-video/)
+* [Advanced Panorama Demos (Panorama Viewer)](https://bplugins.com/products/panorama/#demos)
 
-### Why Panorama Block?
+= Need more? Panorama Viewer =
+Panorama Viewer is our full panorama plugin. It also shows 3D images, virtual tours with several scenes and hotspots, Google Street View and Product Spot hotspots for WooCommerce product pages. It has a free version on WordPress.org and a Pro version with more features.
+* [Panorama Viewer (free) on WordPress.org](https://wordpress.org/plugins/panorama/)
+* [Panorama Viewer Pro](https://bplugins.com/products/panorama/pricing/)
 
-**Panorama Block** is a lightweight 360-degree panorama viewer Gutenberg block that lets you display panoramic images and videos on your website within a few clicks. It supports a variety of panoramic files such as .png, .jpeg, .mp4, and more, with spherical texture projections powered by WebGL/Three.js
+= Key Features =
+- **Spherical 360° View**: Spherical texture projections powered by WebGL/Three.js.
+- **Image & Video Support**: Supports panoramic images (PNG, JPEG) and video formats (MP4, WebM).
+- **Auto-Rotation**: Keeps visitors engaged by panning views automatically.
+- **Speed Control**: Set custom rotation speed dynamically inside the editor.
+- **Toggle Viewer Controls**: Show or hide the viewer control bar.
+- **Autoplay, Mute, & Loop**: Custom playback settings for 360-degree video block configurations.
+- **Uninstall Data Clean-up**: Safe option to delete settings from the database upon deletion.
 
-The plugin is very easy to use – anyone can configure the viewer without any technical knowledge. Turn on auto-rotation to keep visitors engaged, set the rotation speed right inside the editor, and decide whether viewers can pan, zoom, and drag the scene themselves.
+== Source Code ==
 
-### Free Features
+The full, human-readable source code of this plugin (including the React/JavaScript that is compiled into the `build/` folder) is on GitHub: https://github.com/bPlugins/panorama-block (release tag `v1.2.2`: https://github.com/bPlugins/panorama-block/releases/tag/v1.2.2). You can report bugs and contribute there too.
 
-- **Spherical 360° View:** Spherical texture projections powered by WebGL/Three.js
-- **Image & Video Support:** Panoramic images (PNG, JPEG) and video formats (MP4, WebM).
-- **Auto-Rotation:** Keeps visitors engaged by panning views automatically.
-- **Speed Control:** Set custom rotation speed dynamically inside the editor.
-- **Toggle Viewer Controls:** Show or hide user controls for manual panning, zooming, and dragging.
-- **Autoplay, Mute & Loop:** Custom playback settings for 360-degree video configurations.
-- **Uninstall Data Clean-up:** Safe option to delete settings from the database upon deletion.
+How to build it:
 
-### Pro Version – Panorama Viewer Pro
+1. The plugin uses the shared library bpl-tools 2.3.0 (GPL-2.0-or-later, https://github.com/bPlugins/bpl-tools/tree/v2.3.0) for its editor controls and admin dashboard. Place it in `wp-content/plugins/bpl-tools`, next to this plugin (`wp-content/plugins/panorama-block`).
+2. In the plugin folder run `npm ci`, then `npm run build`. This compiles `src/` into `build/` and makes the zip.
 
-Looking for advanced features like interactive **Virtual Tours** with multi-scene support, **markers and custom hotspots**, **Google Street View**, and **WooCommerce integration**? [**Panorama Viewer Pro**](https://bplugins.com/products/panorama/pricing/) includes all features of the free Panorama Block plugin, plus these powerful tools to create immersive experiences.
+The viewer libraries in `assets/js` are not minified, see "Third-Party Libraries".
 
-### How to Use Panorama Block – Quick Start
+== External Services ==
 
-1. Install and activate the **Panorama Block** plugin.
-2. In the Gutenberg editor, search for **Panorama Block** and add it to any post or page.
-3. Select your panoramic image or video from the media library.
-4. Configure auto-rotation, speed, viewer controls, and playback settings from the right-side sidebar.
-5. Publish – your 360-degree view is live!
+This plugin does not call any service of ours. It loads nothing from other servers: the panorama image or video is loaded from the address you enter in the block, and no fonts or images come from other sites. The bundled Panolens.js also contains a Google Street View panorama type; this plugin never uses it, so nothing is requested from Google.
 
-### Use Cases
+= Live demos on the dashboard page =
+The Demos tab of the admin-only dashboard links to live demos on bblockswp.com. Nothing is loaded from the demo site inside WordPress; a demo opens in a new tab only when you click its link, and the demo site then receives your IP address and browser details. bblockswp.com is run by bPlugins.
+Terms: https://bplugins.com/terms-of-service/ – Privacy Policy: https://bplugins.com/privacy-policy/
 
-- **Real Estate & Interiors:** Let prospects explore rooms and properties in 360 degrees.
-- **Travel & Tourism:** Showcase destinations and landscapes with immersive panoramas.
-- **Hotels & Venues:** Present event spaces and facilities from every angle.
-- **360 Video Content:** Embed panoramic videos with autoplay, mute, and loop options.
+The "Our Plugins" screen of the dashboard is bundled with the plugin; it makes no request to bPlugins. Its install links go to WordPress's own plugin install screen.
+
+== Third-Party Libraries ==
+
+* **Panolens.js 0.12.0 (r12)** — the 360° viewer. Source: https://github.com/pchen66/panolens.js. License: MIT. `assets/js/panolens.js` is not minified: it is `js/panolens/panolens.js` of the Panolens website build (gh-pages branch, commit ae0cff6, 30 June 2020: https://github.com/pchen66/panolens.js/blob/ae0cff6c8abdf59657f542e1142599dd27b2a4f7/js/panolens/panolens.js), the build made for three.js r117. It includes Tween.js 18.5.0 (MIT). Panolens is no longer developed. bPlugins changes, marked "bPlugins change" in the file: the PanoMoments panorama types and their obfuscated loader, which called panomoments.com, are removed (this plugin does not use them); a viewer that is removed while its image is still loading does not throw an error; and a touchend event without touches is ignored.
+* **three.js r117** — WebGL rendering used by Panolens.js. Source: https://github.com/mrdoob/three.js. License: MIT. The official `build/three.min.js` of three.js 0.117.1, unchanged. The Panolens.js build above is made for r117, and newer three.js versions removed features it uses.
+* **React Router 7** (MIT, https://github.com/remix-run/react-router): the admin dashboard tabs. Compiled into `build/`.
+* **Immer 11** (MIT, https://github.com/immerjs/immer): editor settings updates. Compiled into `build/`.
 
 == Installation ==
 
-**From your WordPress dashboard (recommended):**
+= From Gutenberg Editor: =
+1. Go to the WordPress Block/Gutenberg Editor
+2. Search For **Panorama Block**
+3. Click on the **Panorama Block** to add the block
 
-1. Go to **Plugins → Add New**.
-2. Search for **"Panorama Block"**.
-3. Click **Install Now**, then **Activate**.
-4. In the Gutenberg editor, search for **Panorama Block** and click to add the block.
+= Download & Upload: =
+1. Download the **Panorama Block** plugin (*.zip file*)
+2. In your admin area, go to the Plugins menu and click on **Add New**
+3. Click on **Upload Plugin** and choose the **`panorama-block.zip`** file and click on **Install Now**
+4. Activate the plugin and Enjoy!
 
-**Manual installation:**
-
-1. Download the **Panorama Block** plugin (*.zip file*).
-2. In your admin area, go to **Plugins → Add New → Upload Plugin**, choose the **`panorama-block.zip`** file, and click **Install Now**.
-3. Activate the plugin through the **Plugins** menu in WordPress.
+= Manually: =
+1. Download and upload the **Panorama Block** plugin to the **`/wp-content/plugins/`** directory
+2. Activate the plugin through the Plugins menu in WordPress
 
 == Frequently Asked Questions ==
 
 = Is Panorama Block free? =
 
-Yes, Panorama Block is a free Gutenberg block plugin. A premium version, Panorama Viewer Pro, adds virtual tours, hotspots, Google Street View, and WooCommerce integration.
-
-= Which file formats does Panorama Block support? =
-
-It supports panoramic images such as PNG and JPEG, and panoramic video formats such as MP4 and WebM.
-
-= Can I display 360-degree videos as well as images? =
-
-Yes. The block supports both panoramic images and panoramic videos, with autoplay, mute, and loop playback settings.
-
-= Can the panorama rotate automatically? =
-
-Yes. Auto-rotation is built in, and you can set a custom rotation speed dynamically inside the editor.
+Yes, Panorama Block is a free Gutenberg Block plugin.
 
 = Does it work with any WordPress theme? =
 
-Yes, it works with any standard WordPress theme.
+Yes, it will work with any standard WordPress theme.
 
 = Can I change block settings? =
 
-Yes, you can change block settings from the Gutenberg block editor's right sidebar, including viewer controls for panning, zooming, and dragging.
+Yes, you can change block settings from the Gutenberg block editor's right sidebar.
 
-= How many times can I reuse the block? =
+= How many times can I reuse a block? =
 
-You can use the block an unlimited number of times across posts and pages.
+You can use unlimited times as you want.
 
 = Where can I get support? =
 
-You can post your questions on the [support forum here](https://wordpress.org/plugins/panorama-block)
+You can post your questions on the [support forum here](https://wordpress.org/support/plugin/panorama-block/)
 
 = Where do I report security bugs found in this plugin? =
-
 Please report security bugs found in the source code of the Panorama Block plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fc6a6-d574-4ed6-8f73-f7f35f6b8bd3). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
 == Screenshots ==
@@ -110,23 +109,17 @@ Please report security bugs found in the source code of the Panorama Block plugi
 1. Select From the Editor
 2. Image Panorama Settings
 3. Video Panorama Settings
-4. Demo
-5. Output
-
-== Source Code ==
-
-You can find the source code, report bugs, and contribute to the development of this plugin on our GitHub repository:
-[**Panorama Block on GitHub**](https://github.com/bPlugins/panorama-block)
-
-== Third-Party Libraries ==
-
-= bpl-tools =
-* Source / GitHub: https://github.com/bPlugins/bpl-tools
-* License: GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
-* Purpose: Shared utility library providing admin dashboard components and common Gutenberg editor controls.
-* External Services: The library may connect to bPlugins, WordPress.org, and Freemius services for product data and checkout functionality. See full details: https://github.com/bPlugins/bpl-tools#external-requests--why-they-are-made
+4. Output
 
 == Changelog ==
+
+= 1.2.2 - 17 December, 2026 =
+* **Security:** Width, height and alignment values are checked before they are used in CSS.
+* **Privacy:** The dashboard images are bundled and the dashboard loads no Google Fonts. Demos open only when clicked.
+* **Fix:** The viewer scripts load only on pages with a Panorama block, and each viewer is removed when its block is. Panolens.js is included as readable source, without its PanoMoments code.
+* **Fix:** The text of the block settings can be translated.
+* **Fix:** The welcome page opens only after a manual activation on a single site, not after a network or WP-CLI activation.
+* **Update:** React Router 7.18.8 and Immer 11.2.15.
 
 = 1.2.1 - 8 July, 2026 =
 * **Improved:** Updated readme documentation with Live Demo and Premium upgrade links.
